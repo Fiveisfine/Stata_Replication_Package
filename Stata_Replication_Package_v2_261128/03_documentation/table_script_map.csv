@@ -1,0 +1,22 @@
+manuscript_item,script,primary_output,notes
+Table 1,03_documentation/data_lineage.md,README.md,Definitions and data sources. No regression.
+Table 2,01_code/06_descriptive_tables.do,04_results/descriptive_statistics.csv,Complete extended baseline before fixed-effect singleton removal.
+Table 3,01_code/02_tables_3_to_5.do,04_results/tables_3_to_5.csv,Preferred column 1 uses the MCA excluding 2023 row. Columns 2 and 3 use the extended firm/year and firm/industry-year rows.
+Table 4,01_code/02_tables_3_to_5.do,04_results/tables_3_to_5.csv,Archived common sample excluding 2019 with nonfinancial non-ST POI-source and complete-control requirements
+Section 4.3 no-2023 controls,01_code/04_appendix_sensitivity.do,04_results/appendix_sensitivity.csv,Use Section 4.3 commercial controls rows
+Table 5,01_code/02_tables_3_to_5.do,04_results/tables_3_to_5.csv,Clustering outcomes period FE lag and high-zero checks
+Table 6,01_code/03_tables_6_to_7.do,04_results/tables_6_to_7.csv,InvestorGreen and Pollute moderation
+Table 7,01_code/03_tables_6_to_7.do,04_results/tables_6_to_7.csv,Pollute conditional slopes by sample period
+Figure 1,01_code/03_tables_6_to_7.do,04_results/figures/investorgreen_margins_full.png,InvestorGreen marginal association
+Figure 2,01_code/03_tables_6_to_7.do,04_results/figures/pollute_conditional_slopes.png,Pollute conditional slopes
+Appendix A,01_code/02_tables_3_to_5.do,04_results/samples/estimation_sample_flags.csv,Model-specific sample indicators
+Appendix D Table A5,01_code/04_appendix_sensitivity.do,04_results/appendix_sensitivity.csv,Use H3 construction rows on 22316 observations
+Response to reviewers cross-version check,01_code/05_revision3_audit.do,04_results/rank_bridge.csv,Sample flags and exclusion reasons in 04_results/samples/rank_sample_bridge.csv
+Appendix G,01_code/04_appendix_sensitivity.do,04_results/appendix_sensitivity.csv,ReconstructedPOI radii and categories
+Appendix G archived exclusions,06_measurement_reconstruction_code/16_category_coverage_sensitivity.py,04_results/archived_excluding_2022.csv,Retained supplementary output for the study MCA series
+Table A2,01_code/06_descriptive_tables.do,04_results/annual_sample_counts.csv,Annual supplier POI observations and archival source availability.
+Table A3,06_measurement_reconstruction_code/15_verify_experiments.py,03_documentation/audits/archived_sample_province_year_coverage.csv,Archived coverage audit for Jiangsu and Guangdong in 2023. Underlying historical spatial inputs are not distributed.
+Table A4,01_code/06_descriptive_tables.do,04_results/green_availability.csv,"15,350 observed versus 13,224 missing."
+Table A6,01_code/06_descriptive_tables.do,04_results/annual_sample_counts.csv,Annual eligible and estimated sample sizes.
+Table A7,03_documentation/mca_continuity_audit.md,03_documentation/data_lineage.md,Provenance; defines which steps can be checked from derived data.
+Table A8,01_code/06_descriptive_tables.do,04_results/annual_sample_counts.csv,"Availability counts across all 40,692 keys."

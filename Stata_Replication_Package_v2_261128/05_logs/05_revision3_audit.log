@@ -1,0 +1,452 @@
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  <package>/05_logs/05_revision3_audit.log
+  log type:  text
+ opened on:  28 Nov 2026, 11:53:44
+
+. use "$PANEL", clear
+
+. gen byte archived_candidate = sample_common_no2023 == 1
+
+. bysort year: egen double archived_n = count(mca_current) if archived_candidate
+(17,947 missing values generated)
+
+. bysort year: egen double old_rank = rank(mca_current) if archived_candidate, field
+(17,947 missing values generated)
+
+. bysort year: egen double new_rank = rank(mca_current) if archived_candidate
+(17,947 missing values generated)
+
+. gen double pct_old = (old_rank - 1)/(archived_n - 1)
+(17,947 missing values generated)
+
+. gen double pct_new = (new_rank - 1)/(archived_n - 1)
+(17,947 missing values generated)
+
+. * Descending average ranks reverse the ascending average percentiles exactly.
+. * With the same direction as pct_old, this isolates the change in tie handling.
+. gen double pct_desc_avg = 1 - pct_new
+(17,947 missing values generated)
+
+. tempname H
+
+. postfile `H' str40 rule double b se p N using "$RESULTS/rank_bridge.dta", replace
+
+. foreach y in pct_old pct_desc_avg pct_new mca_current_z_year {
+  2.     reghdfe `y' c.alcohol_culture##i.Pollute $CONTROLS if archived_candidate, absorb(firm_id industry_year) vce(cluster firm_id)
+  3.     assert e(N) == 22385
+  4.     if "`y'" == "pct_old" {
+  5.         gen byte archived_estimation = e(sample)
+  6.     }
+  7.     else {
+  8.         assert archived_estimation == e(sample)
+  9.     }
+ 10.     lincom 1.Pollute#c.alcohol_culture
+ 11.     post `H' ("`y'") (r(estimate)) (r(se)) (r(p)) (e(N))
+ 12. }
+(dropped 360 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,385
+Absorbing 2 HDFE groups                           F(  16,   3595) =       3.02
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.7990
+                                                  Adj R-squared   =     0.7584
+                                                  Within R-sq.    =     0.0073
+Number of clusters (firm_id) =      3,596         Root MSE        =     0.1398
+
+                                         (Std. err. adjusted for 3,596 clusters in firm_id)
+-------------------------------------------------------------------------------------------
+                          |               Robust
+                  pct_old | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------+----------------------------------------------------------------
+          alcohol_culture |   .0029442   .0017459     1.69   0.092    -.0004788    .0063671
+                1.Pollute |  -.0681316   .0225931    -3.02   0.003    -.1124283    -.023835
+                          |
+Pollute#c.alcohol_culture |
+                       1  |  -.0061777   .0022815    -2.71   0.007    -.0106509   -.0017045
+                          |
+                     Size |  -.0117023   .0054334    -2.15   0.031    -.0223551   -.0010495
+                      Lev |  -.0284667   .0182715    -1.56   0.119    -.0642904    .0073569
+                      ROA |  -.0476649   .0288786    -1.65   0.099     -.104285    .0089551
+                   Growth |  -.0021593   .0033192    -0.65   0.515     -.008667    .0043484
+                 CashFlow |  -.0038692   .0234449    -0.17   0.869    -.0498357    .0420974
+                  FirmAge |   .0487695   .0386574     1.26   0.207    -.0270232    .1245622
+                      SOE |  -.0194119   .0095317    -2.04   0.042    -.0381001   -.0007237
+                    Board |   .0027474   .0179774     0.15   0.879    -.0324994    .0379943
+                    Indep |  -.0493041   .0492652    -1.00   0.317    -.1458946    .0472864
+                     Dual |   .0001839   .0047316     0.04   0.969    -.0090931    .0094608
+                     Top1 |   .0017732   .0327224     0.05   0.957     -.062383    .0659295
+                     Inst |  -.0316528   .0194743    -1.63   0.104    -.0698346    .0065289
+                     Big4 |   .0131886    .012483     1.06   0.291    -.0112858    .0376631
+                    _cons |   .6679983   .1632598     4.09   0.000     .3479072    .9880894
+-------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3596        3596           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+ ( 1)  1.Pollute#c.alcohol_culture = 0
+
+------------------------------------------------------------------------------
+     pct_old | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |  -.0061777   .0022815    -2.71   0.007    -.0106509   -.0017045
+------------------------------------------------------------------------------
+(dropped 360 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,385
+Absorbing 2 HDFE groups                           F(  16,   3595) =       2.75
+Statistics robust to heteroskedasticity           Prob > F        =     0.0002
+                                                  R-squared       =     0.7901
+                                                  Adj R-squared   =     0.7477
+                                                  Within R-sq.    =     0.0066
+Number of clusters (firm_id) =      3,596         Root MSE        =     0.1450
+
+                                         (Std. err. adjusted for 3,596 clusters in firm_id)
+-------------------------------------------------------------------------------------------
+                          |               Robust
+             pct_desc_avg | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------+----------------------------------------------------------------
+          alcohol_culture |   .0028354   .0018053     1.57   0.116    -.0007041    .0063749
+                1.Pollute |  -.0707816   .0233636    -3.03   0.002    -.1165888   -.0249744
+                          |
+Pollute#c.alcohol_culture |
+                       1  |  -.0057015   .0023724    -2.40   0.016    -.0103529     -.00105
+                          |
+                     Size |  -.0108049   .0056052    -1.93   0.054    -.0217946    .0001848
+                      Lev |  -.0258235    .018886    -1.37   0.172    -.0628518    .0112049
+                      ROA |  -.0469728   .0296996    -1.58   0.114    -.1052026    .0112569
+                   Growth |  -.0019908   .0034171    -0.58   0.560    -.0086903    .0047088
+                 CashFlow |   -.000807   .0245357    -0.03   0.974    -.0489123    .0472983
+                  FirmAge |   .0637882   .0402848     1.58   0.113     -.015195    .1427715
+                      SOE |  -.0168286    .009777    -1.72   0.085    -.0359976    .0023405
+                    Board |   .0030748   .0185532     0.17   0.868    -.0333011    .0394507
+                    Indep |  -.0479256   .0510593    -0.94   0.348    -.1480337    .0521826
+                     Dual |  -.0001289   .0048699    -0.03   0.979    -.0096769    .0094191
+                     Top1 |  -.0046725   .0339099    -0.14   0.890     -.071157     .061812
+                     Inst |  -.0330506   .0200376    -1.65   0.099    -.0723369    .0062356
+                     Big4 |   .0135861   .0128926     1.05   0.292    -.0116915    .0388637
+                    _cons |   .6065013   .1693847     3.58   0.000     .2744015    .9386011
+-------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3596        3596           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+ ( 1)  1.Pollute#c.alcohol_culture = 0
+
+------------------------------------------------------------------------------
+pct_desc_avg | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |  -.0057015   .0023724    -2.40   0.016    -.0103529     -.00105
+------------------------------------------------------------------------------
+(dropped 360 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,385
+Absorbing 2 HDFE groups                           F(  16,   3595) =       2.75
+Statistics robust to heteroskedasticity           Prob > F        =     0.0002
+                                                  R-squared       =     0.7901
+                                                  Adj R-squared   =     0.7477
+                                                  Within R-sq.    =     0.0066
+Number of clusters (firm_id) =      3,596         Root MSE        =     0.1450
+
+                                         (Std. err. adjusted for 3,596 clusters in firm_id)
+-------------------------------------------------------------------------------------------
+                          |               Robust
+                  pct_new | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------+----------------------------------------------------------------
+          alcohol_culture |  -.0028354   .0018053    -1.57   0.116    -.0063749    .0007041
+                1.Pollute |   .0707816   .0233636     3.03   0.002     .0249744    .1165888
+                          |
+Pollute#c.alcohol_culture |
+                       1  |   .0057015   .0023724     2.40   0.016       .00105    .0103529
+                          |
+                     Size |   .0108049   .0056052     1.93   0.054    -.0001848    .0217946
+                      Lev |   .0258235    .018886     1.37   0.172    -.0112049    .0628518
+                      ROA |   .0469728   .0296996     1.58   0.114    -.0112569    .1052026
+                   Growth |   .0019908   .0034171     0.58   0.560    -.0047088    .0086903
+                 CashFlow |    .000807   .0245357     0.03   0.974    -.0472983    .0489123
+                  FirmAge |  -.0637882   .0402848    -1.58   0.113    -.1427715     .015195
+                      SOE |   .0168286    .009777     1.72   0.085    -.0023405    .0359976
+                    Board |  -.0030748   .0185532    -0.17   0.868    -.0394507    .0333011
+                    Indep |   .0479256   .0510593     0.94   0.348    -.0521826    .1480337
+                     Dual |   .0001289   .0048699     0.03   0.979    -.0094191    .0096769
+                     Top1 |   .0046725   .0339099     0.14   0.890     -.061812     .071157
+                     Inst |   .0330506   .0200376     1.65   0.099    -.0062356    .0723369
+                     Big4 |  -.0135861   .0128926    -1.05   0.292    -.0388637    .0116915
+                    _cons |   .3934987   .1693847     2.32   0.020     .0613989    .7255985
+-------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3596        3596           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+ ( 1)  1.Pollute#c.alcohol_culture = 0
+
+------------------------------------------------------------------------------
+     pct_new | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |   .0057015   .0023724     2.40   0.016       .00105    .0103529
+------------------------------------------------------------------------------
+(dropped 360 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,385
+Absorbing 2 HDFE groups                           F(  16,   3595) =       3.99
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.8306
+                                                  Adj R-squared   =     0.7964
+                                                  Within R-sq.    =     0.0111
+Number of clusters (firm_id) =      3,596         Root MSE        =     0.4489
+
+                                         (Std. err. adjusted for 3,596 clusters in firm_id)
+-------------------------------------------------------------------------------------------
+                          |               Robust
+       mca_current_z_year | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------+----------------------------------------------------------------
+          alcohol_culture |  -.0097033   .0053747    -1.81   0.071    -.0202411    .0008344
+                1.Pollute |   .0880066   .0821237     1.07   0.284    -.0730071    .2490204
+                          |
+Pollute#c.alcohol_culture |
+                       1  |   .0184507   .0088673     2.08   0.038     .0010653    .0358362
+                          |
+                     Size |   .0810352   .0190191     4.26   0.000     .0437459    .1183245
+                      Lev |   .2038909   .0591347     3.45   0.001     .0879501    .3198317
+                      ROA |   .1555006   .0880713     1.77   0.078    -.0171742    .3281753
+                   Growth |   .0057001   .0107481     0.53   0.596    -.0153728     .026773
+                 CashFlow |   .0206152    .068337     0.30   0.763     -.113368    .1545983
+                  FirmAge |  -.1935315   .1207129    -1.60   0.109    -.4302041    .0431411
+                      SOE |    .028912   .0320477     0.90   0.367    -.0339215    .0917456
+                    Board |  -.0692021   .0572346    -1.21   0.227    -.1814177    .0430134
+                    Indep |  -.1597776   .1535324    -1.04   0.298    -.4607968    .1412417
+                     Dual |  -.0115794    .014497    -0.80   0.424    -.0400025    .0168438
+                     Top1 |  -.1914101   .1141186    -1.68   0.094    -.4151538    .0323335
+                     Inst |   .0855244   .0604341     1.42   0.157    -.0329642     .204013
+                     Big4 |   -.008646   .0400795    -0.22   0.829    -.0872268    .0699347
+                    _cons |  -1.095992   .5349679    -2.05   0.041    -2.144863   -.0471213
+-------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3596        3596           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+ ( 1)  1.Pollute#c.alcohol_culture = 0
+
+------------------------------------------------------------------------------
+mca_curren~r | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |   .0184507   .0088673     2.08   0.038     .0010653    .0358362
+------------------------------------------------------------------------------
+
+. reghdfe mca_current c.alcohol_z_year##i.Pollute $CONTROLS if archived_candidate, absorb(firm_id industry_year) vce(cluster firm_id)
+(dropped 360 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,385
+Absorbing 2 HDFE groups                           F(  16,   3595) =       4.24
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.8318
+                                                  Adj R-squared   =     0.7978
+                                                  Within R-sq.    =     0.0117
+Number of clusters (firm_id) =      3,596         Root MSE        =     2.5964
+
+                                        (Std. err. adjusted for 3,596 clusters in firm_id)
+------------------------------------------------------------------------------------------
+                         |               Robust
+             mca_current | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------------------+----------------------------------------------------------------
+          alcohol_z_year |  -.0135954   .0537137    -0.25   0.800    -.1189078     .091717
+               1.Pollute |   .9041549   .4374692     2.07   0.039     .0464423    1.761868
+                         |
+Pollute#c.alcohol_z_year |
+                      1  |  -.0002103   .1101407    -0.00   0.998    -.2161549    .2157342
+                         |
+                    Size |   .4600804   .1134044     4.06   0.000     .2377371    .6824237
+                     Lev |   1.108271   .3491026     3.17   0.002     .4238121     1.79273
+                     ROA |   1.575962   .5268308     2.99   0.003     .5430451    2.608879
+                  Growth |   .1005699   .0642679     1.56   0.118    -.0254353    .2265751
+                CashFlow |   .4410932   .4024685     1.10   0.273    -.3479962    1.230183
+                 FirmAge |  -.5492844   .7228657    -0.76   0.447    -1.966552    .8679834
+                     SOE |   .2780684   .1885629     1.47   0.140    -.0916326    .6477695
+                   Board |  -.3825021   .3288894    -1.16   0.245     -1.02733    .2623263
+                   Indep |  -.5666026    .899952    -0.63   0.529     -2.33107    1.197865
+                    Dual |  -.0730202   .0859942    -0.85   0.396    -.2416224     .095582
+                    Top1 |  -.9985801   .6543515    -1.53   0.127    -2.281517    .2843572
+                    Inst |   .6170522   .3537109     1.74   0.081    -.0764419    1.310546
+                    Big4 |   -.091237   .2378705    -0.38   0.701    -.5576117    .3751376
+                   _cons |  -4.156219   3.207731    -1.30   0.195    -10.44537    2.132935
+------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3596        3596           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. assert archived_estimation == e(sample)
+
+. lincom 1.Pollute#c.alcohol_z_year
+
+ ( 1)  1.Pollute#c.alcohol_z_year = 0
+
+------------------------------------------------------------------------------
+ mca_current | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |  -.0002103   .1101407    -0.00   0.998    -.2161549    .2157342
+------------------------------------------------------------------------------
+
+. post `H' ("archived_exposure_z") (r(estimate)) (r(se)) (r(p)) (e(N))
+
+. postclose `H'
+
+. preserve
+
+. use "$RESULTS/rank_bridge.dta", clear
+
+. export delimited using "$RESULTS/rank_bridge.csv", replace
+file <package>/04_results/rank_bridge.csv saved
+
+. restore
+
+. keep firm_id year archived_candidate archived_estimation
+
+. tempfile old
+
+. save `old'
+file <user-home>/AppData\Local\Temp\ST_761c_000002.tmp saved as .dta format
+
+. use "$RECON", clear
+
+. merge 1:1 firm_id year using `old', assert(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            40,692  
+    -----------------------------------------
+
+. egen byte missing_controls = rowmiss($CONTROLS)
+
+. gen byte revised_candidate = v3_main_eligible == 1 & missing_controls == 0 & !missing(current, csmar, old_v2, log_combined_5km, Pollute)
+
+. reghdfe current c.csmar##i.Pollute $CONTROLS if revised_candidate, absorb(firm_id industry_year) vce(cluster firm_id)
+(dropped 362 singleton observations)
+(MWFE estimator converged in 33 iterations)
+
+HDFE Linear regression                            Number of obs   =     22,316
+Absorbing 2 HDFE groups                           F(  16,   3592) =       4.61
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.8321
+                                                  Adj R-squared   =     0.7981
+                                                  Within R-sq.    =     0.0128
+Number of clusters (firm_id) =      3,593         Root MSE        =     2.5726
+
+                               (Std. err. adjusted for 3,593 clusters in firm_id)
+---------------------------------------------------------------------------------
+                |               Robust
+        current | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          csmar |  -.0576344   .0324423    -1.78   0.076    -.1212415    .0059727
+      1.Pollute |   .4075832   .4632047     0.88   0.379    -.5005873    1.315754
+                |
+Pollute#c.csmar |
+             1  |   .1560195   .0517215     3.02   0.003      .054613     .257426
+                |
+           Size |   .4582503   .1123744     4.08   0.000     .2379262    .6785744
+            Lev |   1.147313   .3456247     3.32   0.001     .4696728    1.824954
+            ROA |   1.407285   .5166227     2.72   0.006     .3943821    2.420188
+         Growth |   .0910341   .0626415     1.45   0.146    -.0317823    .2138506
+       CashFlow |   .4505127   .3979476     1.13   0.258    -.3297131    1.230738
+        FirmAge |  -.5791703   .7161953    -0.81   0.419    -1.983361    .8250198
+            SOE |   .2808268   .1879981     1.49   0.135     -.087767    .6494206
+          Board |  -.3568687     .32664    -1.09   0.275    -.9972871    .2835496
+          Indep |  -.5034587   .8933796    -0.56   0.573    -2.255041    1.248123
+           Dual |  -.0719749   .0854945    -0.84   0.400    -.2395976    .0956477
+           Top1 |  -1.035436   .6494961    -1.59   0.111    -2.308854     .237982
+           Inst |   .6281704   .3516477     1.79   0.074    -.0612787    1.317619
+           Big4 |  -.1118346   .2348036    -0.48   0.634    -.5721963    .3485271
+          _cons |  -3.919549   3.168576    -1.24   0.216    -10.13194     2.29284
+---------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-------------------------------------------------------+
+   Absorbed FE | Categories  - Redundant  = Num. Coefs |
+---------------+---------------------------------------|
+       firm_id |      3593        3593           0    *|
+ industry_year |       149           1         148     |
+-------------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. gen byte revised_estimation = e(sample)
+
+. assert e(N) == 22316
+
+. gen str38 exclusion = ""
+(40,692 missing values generated)
+
+. replace exclusion = "ReconstructedPOI coverage" if archived_candidate & !revised_candidate & usable_experimental != 1
+(6 real changes made)
+
+. replace exclusion = "Missing legacy POI match" if archived_candidate & !revised_candidate & usable_experimental == 1 & missing(old_v2)
+(61 real changes made)
+
+. assert exclusion != "" if archived_candidate & !revised_candidate
+
+. tab exclusion if archived_candidate & !revised_candidate
+
+                             exclusion |      Freq.     Percent        Cum.
+---------------------------------------+-----------------------------------
+              Missing legacy POI match |         61       91.04       91.04
+             ReconstructedPOI coverage |          6        8.96      100.00
+---------------------------------------+-----------------------------------
+                                 Total |         67      100.00
+
+. tab archived_estimation revised_estimation
+
+archived_e |  revised_estimation
+ stimation |         0          1 |     Total
+-----------+----------------------+----------
+         0 |    18,307          0 |    18,307 
+         1 |        69     22,316 |    22,385 
+-----------+----------------------+----------
+     Total |    18,376     22,316 |    40,692 
+
+. keep firm_id year archived_candidate revised_candidate archived_estimation revised_estimation exclusion
+
+. sort firm_id year
+
+. export delimited using "$RESULTS/samples/rank_sample_bridge.csv", replace
+file <package>/04_results/samples/rank_sample_bridge.csv saved
+
+. log close
+      name:  <unnamed>
+       log:  <package>/05_logs/05_revision3_audit.log
+  log type:  text
+ closed on:  28 Nov 2026, 11:53:51
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,36 @@
+analysis,outcome,exposure,sample,contrast,b,se,p,lb,ub,N,firms
+H3 construction,current,csmar,common no2023,Difference in slopes,.15601951,.0517215,.0025748,.054613,.257426,22316,3593
+H3 construction,current,log_combined_5km,common no2023,Difference in slopes,-.15225916,.0650858,.0193712,-.2798679,-.0246504,22316,3593
+H3 construction,current_pct_year,csmar,common no2023,Difference in slopes,.00562177,.0023851,.0184747,.0009455,.010298,22316,3593
+H3 construction,current_pct_year,log_combined_5km,common no2023,Difference in slopes,-.00575863,.0031954,.0716012,-.0120236,.0005063,22316,3593
+H3 construction,current_z_year,csmar,common no2023,Difference in slopes,.01813434,.0090729,.0457127,.0003457,.0359229,22316,3593
+H3 construction,current_z_year,log_combined_5km,common no2023,Difference in slopes,-.02040421,.0115814,.0781868,-.043111,.0023026,22316,3593
+H3 scaling,mca_current,AlcoholPOI,no2023,Difference in slopes,.17869905,.0507668,.0004366,.0791663,.2782317,23707,3815
+H3 scaling,mca_pct_year,AlcoholPOI,no2023,Difference in slopes,.00661743,.0023558,.0049951,.0019987,.0112362,23707,3815
+H3 scaling,mca_z_year_check,AlcoholPOI,no2023,Difference in slopes,.0223788,.0087754,.0108057,.0051739,.0395838,23707,3815
+Leave one category out,current,log_without_bar_5km,common no2023,Average association,-.03263389,.0361959,.3673342,-.1036004,.0383326,22316,3593
+Leave one category out,current,log_without_disco_5km,common no2023,Average association,-.03976558,.0356041,.2641194,-.1095719,.0300407,22316,3593
+Leave one category out,current,log_without_ktv_5km,common no2023,Average association,-.04423916,.0340589,.1940615,-.1110159,.0225376,22316,3593
+Leave one category out,current,log_without_nightclub_5km,common no2023,Average association,-.04036869,.0355126,.2557218,-.1099956,.0292582,22316,3593
+Leave one category out,current,log_without_retail_5km,common no2023,Average association,-.04003852,.0366551,.2747721,-.1119053,.0318283,22316,3593
+Leave one year out,mca_current,AlcoholPOI,omit 2012,Average association,-.03538393,.0186867,.058354,-.0720195,.0012517,26427,4303
+Leave one year out,mca_current,AlcoholPOI,omit 2013,Average association,-.03992299,.018399,.0300732,-.0759945,-.0038514,26214,4303
+Leave one year out,mca_current,AlcoholPOI,omit 2015,Average association,-.02900108,.0190654,.1282993,-.0663791,.008377,26098,4305
+Leave one year out,mca_current,AlcoholPOI,omit 2016,Average association,-.03115746,.0191931,.1045839,-.0687858,.0064709,25899,4306
+Leave one year out,mca_current,AlcoholPOI,omit 2017,Average association,-.03296369,.0194111,.0895442,-.0710194,.005092,25668,4306
+Leave one year out,mca_current,AlcoholPOI,omit 2018,Average association,-.03838282,.019723,.051709,-.0770501,.0002845,25271,4302
+Leave one year out,mca_current,AlcoholPOI,omit 2020,Average association,-.02755904,.0196406,.1606397,-.0660648,.0109467,25078,4299
+Leave one year out,mca_current,AlcoholPOI,omit 2021,Average association,-.04340254,.0208967,.0378606,-.0843709,-.0024342,24771,4297
+Leave one year out,mca_current,AlcoholPOI,omit 2022,Average association,-.04381872,.0210869,.0377755,-.0851614,-.002476,23729,3824
+Leave one year out,mca_current,AlcoholPOI,omit 2023,Average association,-.0077318,.0301785,.7978085,-.0668993,.0514357,23707,3815
+ReconstructedPOI,current,log_bar_5km,common no2023,Average association,-.02531033,.0341716,.458934,-.092308,.0416874,22316,3593
+ReconstructedPOI,current,log_combined_10km,common no2023,Average association,-.09770415,.0440133,.0264893,-.1839977,-.0114106,22316,3593
+ReconstructedPOI,current,log_combined_1km,common no2023,Average association,-.00021325,.0318153,.9946525,-.0625911,.0621646,22316,3593
+ReconstructedPOI,current,log_combined_3km,common no2023,Average association,-.01712816,.0327047,.6005047,-.0812498,.0469935,22316,3593
+ReconstructedPOI,current,log_combined_5km,common no2023,Average association,-.04001619,.0356281,.2614429,-.1098695,.0298371,22316,3593
+ReconstructedPOI,current,log_disco_5km,common no2023,Average association,.11647905,.0504876,.0211068,.0174918,.2154663,22316,3593
+ReconstructedPOI,current,log_ktv_5km,common no2023,Average association,-.03761843,.0403358,.3510725,-.1167017,.0414648,22316,3593
+ReconstructedPOI,current,log_nightclub_5km,common no2023,Average association,.05139138,.0445675,.2489405,-.0359887,.1387715,22316,3593
+ReconstructedPOI,current,log_retail_5km,common no2023,Average association,.01103905,.0299849,.7127804,-.0477501,.0698282,22316,3593
+Section 4.3 commercial controls,current,csmar,common no2023,Non-alcohol control,-.00453583,.0376883,.9042117,-.0784284,.0693567,22316,3593
+Section 4.3 commercial controls,current,csmar,common no2023,Three commercial controls,-.00164133,.0387199,.9661902,-.0775565,.0742738,22316,3593
